@@ -79,14 +79,17 @@ final class SplitterTest extends BaseTestCase
 
     public function testGetLoopCount(): void
     {
+        // 2 repetitions in gif means 3 loops
         $decoded = Decoder::decode($this->imagePath('animation1.gif'));
-        $this->assertEquals(2, Splitter::create($decoded)->split()->loops());
+        $this->assertEquals(3, Splitter::create($decoded)->split()->loops());
 
+        // 0 repetitions in gif means 0 (aka infinite) loops
         $decoded = Decoder::decode($this->imagePath('animation2.gif'));
         $this->assertEquals(0, Splitter::create($decoded)->split()->loops());
 
+        // no repetitions in gif means one single loop
         $decoded = Decoder::decode($this->imagePath('static.gif'));
-        $this->assertEquals(0, Splitter::create($decoded)->split()->loops());
+        $this->assertEquals(1, Splitter::create($decoded)->split()->loops());
     }
 
     public function testSplitStatic(): void

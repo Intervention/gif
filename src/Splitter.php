@@ -47,10 +47,18 @@ class Splitter implements IteratorAggregate
     public function __construct(protected GifDataStream $gif)
     {
         try {
-            $this->loops = $gif->mainApplicationExtension()?->loops() ?: 0;
+            $repetitions = $gif->mainApplicationExtension()?->loops();
         } catch (DecoderException $e) {
             throw new SplitterException('Failed to create instance from ' . GifDataStream::class, previous: $e);
         }
+
+        // the GIF format stores the number of repetitions after the first run, where 0 is
+        // infinite. Without netscape extension the animation runs only once.
+        $this->loops = match ($repetitions) {
+            null => 1,
+            0 => 0,
+            default => $repetitions + 1,
+        };
     }
 
     /**
