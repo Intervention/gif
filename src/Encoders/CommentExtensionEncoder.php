@@ -34,8 +34,9 @@ class CommentExtensionEncoder extends AbstractEncoder
      */
     private function encodeComments(): string
     {
-        return implode('', array_map(function (string $comment): string {
-            return pack('C', strlen($comment)) . $comment;
-        }, $this->entity->comments()));
+        return implode('', array_map(
+            fn(string $comment): string => $this->encodeDataSubBlocks($comment),
+            $this->entity->comments(),
+        ));
     }
 }

@@ -35,6 +35,12 @@ final class CommentExtensionTest extends BaseTestCase
         $extension->addComment('baz');
         $result = "\x21\xFE\x03\x66\x6F\x6F\x03\x62\x61\x72\x03\x62\x61\x7a\x00";
         $this->assertEquals($result, $extension->encode());
+
+        $extension = new CommentExtension();
+        $extension->addComment(str_repeat('a', 300));
+        $extension->addComment('');
+        $result = "\x21\xFE\xFF" . str_repeat('a', 255) . "\x2D" . str_repeat('a', 45) . "\x00";
+        $this->assertEquals($result, $extension->encode());
     }
 
     public function testDecode(): void
