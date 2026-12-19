@@ -6,6 +6,7 @@ namespace Intervention\Gif\Tests\Unit;
 
 use Intervention\Gif\Builder;
 use Intervention\Gif\GifDataStream;
+use Intervention\Gif\Splitter;
 use Intervention\Gif\Tests\BaseTestCase;
 
 final class BuilderTest extends BaseTestCase
@@ -62,6 +63,18 @@ final class BuilderTest extends BaseTestCase
 
         // 0 loops means 0 (aka infinite) repetitions in gif
         $this->assertEquals(0, $gif->mainApplicationExtension()->loops());
+    }
+
+    public function testLoopCountMatchesSplitter(): void
+    {
+        foreach ([0, 1, 2, 10] as $loops) {
+            $builder = Builder::canvas(320, 240)
+                ->addFrame($this->imagePath('red.gif'), 0.25)
+                ->addFrame($this->imagePath('green.gif'), 0.25)
+                ->setLoops($loops);
+
+            $this->assertEquals($loops, Splitter::decode($builder->encode())->loops());
+        }
     }
 
     public function testAddFrame(): void
