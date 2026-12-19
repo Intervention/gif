@@ -30,6 +30,12 @@ final class PlainTextExtensionTest extends BaseTestCase
         $extension->addText('bar');
         $result = "\x21\x01\x0C\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x03\x66\x6f\x6f\x03\x62\x61\x72\x00";
         $this->assertEquals($result, $extension->encode());
+
+        $extension = new PlainTextExtension();
+        $extension->addText(str_repeat('a', 300));
+        $result = "\x21\x01\x0C\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xFF"
+            . str_repeat('a', 255) . "\x2D" . str_repeat('a', 45) . "\x00";
+        $this->assertEquals($result, $extension->encode());
     }
 
     public function testDecode(): void

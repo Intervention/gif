@@ -48,7 +48,7 @@ class PlainTextExtensionEncoder extends AbstractEncoder
     private function encodeTexts(): string
     {
         return implode('', array_map(
-            fn(string $text): string => pack('C', strlen($text)) . $text,
+            fn(string $text): string => $this->encodeDataSubBlocks($text),
             $this->entity->text(),
         ));
     }
